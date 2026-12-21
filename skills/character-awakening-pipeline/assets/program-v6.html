@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} · 可对话的成熟人格程序</title>
+<style>
+:root{
+  --bg:#f4f2eb; --panel:#fffdf8; --panel-2:#faf7ef; --ink:#22302f; --ink2:#4b5b56;
+  --muted:#84918b; --line:#ded9cc; --accent:#8c3b32; --accent-soft:#f2e4e0;
+  --jade:#3f6b60; --jade-soft:#e4eee9; --gold:#9a7a3c;
+  --shadow:0 8px 30px rgba(34,48,47,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#151b1a;--panel:#1d2422;--panel-2:#222b28;--ink:#ebe9e0;--ink2:#c2cac4;
+  --muted:#8b9892;--line:#33403c;--accent:#d38b7f;--accent-soft:#3a2a28;
+  --jade:#88b8a8;--jade-soft:#263733;--gold:#c9aa70;--shadow:0 8px 30px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Songti SC","Noto Serif CJK SC",STSong,SimSun,Georgia,serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{max-width:1240px;margin:0 auto;padding:20px 18px 34px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;background:var(--panel);
+ border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.brand h1{font-size:20px;letter-spacing:.12em;margin:0;font-weight:600}
+.brand small{display:block;font:400 11px/1.5 system-ui,sans-serif;color:var(--muted);letter-spacing:.08em}
+.badge{font:600 11px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+ color:var(--ink2);background:var(--panel-2);white-space:nowrap}
+.badge.on{color:var(--jade);border-color:var(--jade)}
+.badge.warn{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.btn{border:1px solid var(--line);background:var(--panel-2);color:var(--ink2);border-radius:8px;
+ padding:7px 12px;font-size:12.5px;transition:.15s}
+.btn:hover{border-color:var(--jade);color:var(--jade)}
+.btn.primary{background:var(--jade-soft);border-color:var(--jade);color:var(--jade)}
+.main{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:16px;flex:1;min-height:0}
+.chat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;box-shadow:var(--shadow);min-height:560px;overflow:hidden}
+.log{flex:1;overflow-y:auto;padding:22px 22px 8px;scroll-behavior:smooth}
+.msg{display:flex;margin-bottom:18px;gap:10px;align-items:flex-start}
+.msg .av{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+ border:1px solid var(--line);background:var(--panel-2);color:var(--jade)}
+.msg.me{flex-direction:row-reverse}
+.msg.me .av{color:var(--accent);border-color:var(--accent-soft)}
+.bubble{max-width:78%;padding:11px 15px;border-radius:11px;background:var(--panel-2);
+ border:1px solid var(--line);font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.msg.me .bubble{background:var(--jade-soft);border-color:var(--jade-soft)}
+.heart{font-size:11.5px;color:var(--muted);margin-top:6px;font-style:italic;letter-spacing:.02em}
+.heart:before{content:"心声 · ";font-style:normal;font-weight:600;color:var(--gold)}
+.sysline{text-align:center;margin:8px 0 18px;font:600 11.5px system-ui,sans-serif;letter-spacing:.12em;color:var(--accent)}
+.composer{border-top:1px solid var(--line);padding:12px 16px 14px;background:var(--panel)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.quick button{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px dashed var(--line);
+ background:transparent;color:var(--muted)}
+.quick button:hover{border-style:solid;border-color:var(--jade);color:var(--jade)}
+.row{display:flex;gap:9px;align-items:flex-end}
+textarea{flex:1;resize:none;min-height:46px;max-height:140px;padding:11px 13px;border-radius:9px;
+ border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14.5px;outline:none}
+textarea:focus{border-color:var(--jade)}
+.send{padding:11px 18px;border-radius:9px;border:1px solid var(--jade);background:var(--jade);color:#fff;font-size:14px}
+.send:disabled{opacity:.5;cursor:not-allowed}
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.box h3{font-size:13px;margin:0 0 12px;letter-spacing:.1em;color:var(--jade);font-weight:600}
+.mini{font-size:12px;color:var(--muted);line-height:1.75;margin:8px 0 0}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:none}
+.kv span:last-child{color:var(--jade);font-weight:600}
+details.setting{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px;box-shadow:var(--shadow)}
+details.setting summary{cursor:pointer;padding:14px 0;font-size:13px;color:var(--jade);font-weight:600;letter-spacing:.08em;list-style:none}
+details.setting summary::-webkit-details-marker{display:none}
+details.setting summary:after{content:"▾";float:right;color:var(--muted)}
+details.setting[open] summary:after{content:"▴"}
+.field{margin-bottom:10px}
+.field label{display:block;font:600 11px system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.field input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;outline:none}
+.field input:focus{border-color:var(--jade)}
+.setrow{display:flex;gap:8px;margin-top:6px}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.7;margin:10px 0 0}
+footer{margin-top:16px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+ background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:12.5px;
+ transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.main{grid-template-columns:1fr}.side{order:-1;flex-direction:row;flex-wrap:wrap}
+ .side>.box,.side>details{flex:1 1 260px}.chat{min-height:480px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><span class="dot"></span><div><h1>{{NAME}}</h1><small>已觉醒 · 完整继承 · 仍会长</small></div></div>
+  <span class="badge on" id="bStage">成熟人格</span>
+  <span class="badge" id="bTurn">第 0 轮</span>
+  <span class="badge on" id="bEngine">检测模型中</span>
+  <button class="btn" id="btnExport">导出人格 Prompt</button>
+  <button class="btn" id="btnGrowth">导出成长日志</button>
+  <button class="btn" id="btnReset">新的一日（清会话）</button>
+</header>
+
+<div class="main">
+  <div class="chat">
+    <div class="log" id="log"></div>
+    <div class="composer">
+      <div class="quick" id="quick"></div>
+      <div class="row">
+        <textarea id="input" placeholder="说点什么……（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="send" id="btnSend">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>这个人格</h3>
+      <div class="kv"><span>身份 / 姓名</span><span>完整继承</span></div>
+      <div class="kv"><span>原著经历与关系</span><span>全部保留</span></div>
+      <div class="kv"><span>语言指纹</span><span>口头禅 · 句式 · 语气</span></div>
+      <div class="kv"><span>觉醒状态</span><span>编译期已完成</span></div>
+      <div class="kv"><span>对话引擎</span><span id="vEngine">自动检测</span></div>
+      <p class="mini">不是"第一次睁眼"的陌生人：他记得自己的一生、认得自己的人、说得出那些话的来由。开箱即成熟，往后仍会慢慢长。</p>
+    </div>
+
+    <div class="box">
+      <h3>运行状态</h3>
+      <div class="kv"><span>内在声音</span><span>第一人称（自己的声音）</span></div>
+      <div class="kv"><span>会话经验</span><span id="vLearn">0 条已认下</span></div>
+      <div class="kv"><span>可追溯变更</span><span id="vLog">0 条</span></div>
+      <div class="kv"><span>人格锚重注入</span><span id="vAnchor">0 次</span></div>
+      <div class="kv"><span>会话持久化</span><span>无（刷新即新的一日）</span></div>
+      <p class="mini">成长只发生在适应层；自称、称谓、取舍先后、口吻与学问这些底子不会变。</p>
+    </div>
+
+    <div class="box">
+      <h3>成长记 · 有迹可循</h3>
+      <div id="growthLog" class="mini">（尚未有可记下的变化。说一句「我喜欢……」试试。）</div>
+      <p class="mini">每处改动都留得下第几轮、因为哪句话。</p>
+    </div>
+
+    <details class="setting">
+      <summary>对话引擎 / 本地模型</summary>
+      <div class="field"><label>本地 Ollama 地址</label><input id="ollamaBase" value="http://127.0.0.1:11434"></div>
+      <div class="field"><label>模型名（留空自动选第一个）</label><input id="ollamaModel" placeholder="自动检测"></div>
+      <div class="field"><label>或：OpenAI 兼容 API Base（可选）</label><input id="apiBase" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label>API Key（仅存内存，不落盘）</label><input id="apiKey" type="password" placeholder="sk-..."></div>
+      <div class="field"><label>API 模型名</label><input id="apiModel" placeholder="模型名"></div>
+      <div class="setrow"><button class="btn primary" id="btnConnect">重新检测 / 应用</button><button class="btn" id="btnOffline">只用内置语料</button></div>
+      <p class="hint">启动即自动探测本机 Ollama；找到就直接可用，无需任何配置。也可用任意 OpenAI 兼容接口。两者都没有时，退回内置的高保真语料引擎，仍能以人物口吻对话。</p>
+    </details>
+
+    <div class="box">
+      <h3>继承与增强</h3>
+      <p class="mini">{{INHERIT_HINT}}</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  按继承式人物建模 + 编译期自动觉醒构造的成熟可对话人格，不主张现实 AI 产生意识 · 短句引用仅作举证，版权归原作者及出版方 · 单文件、无本地存储、无外部资源依赖
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{{V6_ENGINE}}
+/* ===== 运行时（仅内存，刷新即"新的一日"） ===== */
+let turn=0, history=[], busy=false;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+function addMsg(who,body,heart){
+  const d=document.createElement("div"); d.className="msg"+(who==="me"?" me":"");
+  const av=document.createElement("div"); av.className="av"; av.textContent=who==="me"?"我":"{{AVATAR}}";
+  const b=document.createElement("div");
+  const bub=document.createElement("div"); bub.className="bubble"; bub.textContent=body; b.appendChild(bub);
+  if(heart){const h=document.createElement("div");h.className="heart";h.textContent=heart;b.appendChild(h);}
+  d.appendChild(av);d.appendChild(b);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+}
+function addSys(text){const d=document.createElement("div");d.className="sysline";d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;}
+function updateUI(){
+  $("bTurn").textContent="第 "+turn+" 轮";
+  const g=growthSnapshot();
+  $("vLearn").textContent=g.learned.length+" 条已认下";
+  $("vLog").textContent=g.change_log.length+" 条";
+  $("vAnchor").textContent=g.drift_guards+" 次";
+}
+function renderGrowth(){
+  const g=growthSnapshot();
+  const lines=g.change_log.slice(-6).map(x=>"第"+x.turn+"轮 ["+x.action+"] "+x.reason+(x.topics&&x.topics.length?"（"+x.topics.join("、")+"）":""));
+  $("growthLog").textContent=lines.length?lines.join("\n"):"（尚未有可记下的变化。说一句「我喜欢……」试试。）";
+  $("growthLog").style.whiteSpace="pre-line";
+}
+function setEngineBadge(kind,label){
+  const b=$("bEngine");
+  b.textContent=label;
+  b.className="badge "+(kind==="corpus"?"":"on");
+  if($("vEngine")) $("vEngine").textContent=label;
+}
+/* 引擎状态检测：本地 Ollama 优先，其次 OpenAI 兼容 API，最后内置语料 */
+async function probe(){
+  const ob=$("ollamaBase").value.trim()||"http://127.0.0.1:11434";
+  const om=$("ollamaModel").value.trim();
+  const ab=$("apiBase").value.trim(), ak=$("apiKey").value.trim(), am=$("apiModel").value.trim();
+  try{
+    /* fetchJSON 由上方注入的引擎提供：探测 6 秒超时，挂起时立即落到下一档 */
+    const j=await fetchJSON(ob.replace(/\/$/,"")+"/api/tags",{method:"GET"},NET.probe);
+    const models=(j.models||[]).map(x=>x.name||x.model).filter(Boolean);
+    if(models.length){
+      ENG.base=ob.replace(/\/$/,"");
+      ENG.model=om||models[0];
+      ENG.kind="ollama";
+      ENG.key="";
+      setEngineBadge("ollama","本地模型 · "+ENG.model);
+      return;
+    }
+  }catch(e){}
+  if(ab&&am){
+    ENG.base=ab.replace(/\/$/,""); ENG.model=am; ENG.key=ak; ENG.kind="openai";
+    setEngineBadge("openai","在线模型 · "+am);
+    return;
+  }
+  ENG.kind="corpus";
+  setEngineBadge("corpus","内置语料引擎");
+}
+let _watchdog=null;
+async function send(text){
+  if(busy||!text.trim())return;
+  busy=true;$("btnSend").disabled=true;
+  addMsg("me",text.trim(),null);
+  history.push({who:"me",body:text.trim()});
+  turn++;
+  /* 双保险看门狗：即便引擎内部异常，50 秒后也强制中断并解锁 */
+  _watchdog=setTimeout(()=>{cancelCurrent();toast("本轮等待过久，已自动中断");},50000);
+  try{
+    let rep;
+    try{ rep=await reply(text.trim(),turn,history); }
+    catch(e){
+      try{ rep=corpusReply(text.trim(),turn); }catch(e2){ rep={body:FALLBACK,heart:null}; }
+      toast("引擎出错，已用兜底应答："+e.message);
+    }
+    addMsg("ds",rep.body,rep.heart);
+    if(rep.growth) addSys("成长记 · "+rep.growth);
+    history.push({who:"ds",body:rep.body});
+    renderGrowth();updateUI();
+  }finally{
+    /* 任何分支都释放锁，杜绝「点了没反应」 */
+    if(_watchdog){clearTimeout(_watchdog);_watchdog=null;}
+    busy=false;$("btnSend").disabled=false;$("input").value="";$("input").focus();
+  }
+}
+window.addEventListener("unhandledrejection",()=>{cancelCurrent();busy=false;$("btnSend").disabled=false;});
+$("btnSend").onclick=()=>send($("input").value);
+$("input").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("input").value);}};
+$("btnExport").onclick=async()=>{
+  try{await navigator.clipboard.writeText(SYSTEM_PROMPT);toast("人格 System Prompt 已复制");}
+  catch(e){const ta=document.createElement("textarea");ta.value=SYSTEM_PROMPT;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制（兼容模式）");}
+};
+$("btnGrowth").onclick=async()=>{
+  const txt=JSON.stringify(growthSnapshot(),null,2);
+  try{await navigator.clipboard.writeText(txt);toast("成长日志已复制");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制（兼容模式）");}
+};
+$("btnReset").onclick=()=>{
+  turn=0;history=[];resetGrowth();$("log").innerHTML="";renderGrowth();updateUI();boot();
+  toast("已清会话经验：人格与这一生的记忆不动");
+};
+$("btnConnect").onclick=async()=>{await probe();toast("已重新检测对话引擎");};
+$("btnOffline").onclick=()=>{ENG.kind="corpus";setEngineBadge("corpus","内置语料引擎");toast("已切到内置语料引擎");};
+const QUICK={{QUICK}};
+QUICK.forEach(q=>{const b=document.createElement("button");b.textContent=q;b.onclick=()=>send(q);$("quick").appendChild(b);});
+function boot(){
+  addSys("已觉醒 · 完整继承 · 开箱即成熟，仍会长");
+  addMsg("ds",{{OPENING_BODY}},{{OPENING_HEART}});
+}
+updateUI();renderGrowth();boot();probe();
+</script>
+</body>
+</html>

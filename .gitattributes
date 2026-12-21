@@ -1,0 +1,15 @@
+# 保留 Windows 启动脚本的 CRLF 行尾（cmd 解析 .bat 必须 CRLF）
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# 其余文本统一 LF，跨平台可读
+*.py text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.txt text eol=lf
+
+# 二进制
+*.png binary

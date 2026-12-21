@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}} · 新的一日 ｜ 可对话的独立人格程序</title>
+<style>
+:root{
+  --bg:#f4f2eb; --panel:#fffdf8; --panel-2:#faf7ef; --ink:#22302f; --ink2:#4b5b56;
+  --muted:#84918b; --line:#ded9cc; --accent:#8c3b32; --accent-soft:#f2e4e0;
+  --jade:#3f6b60; --jade-soft:#e4eee9; --gold:#9a7a3c;
+  --shadow:0 8px 30px rgba(34,48,47,.08);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#151b1a;--panel:#1d2422;--panel-2:#222b28;--ink:#ebe9e0;--ink2:#c2cac4;
+  --muted:#8b9892;--line:#33403c;--accent:#d38b7f;--accent-soft:#3a2a28;
+  --jade:#88b8a8;--jade-soft:#263733;--gold:#c9aa70;--shadow:0 8px 30px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+ font-family:"Songti SC","Noto Serif CJK SC",STSong,SimSun,Georgia,serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.app{max-width:1240px;margin:0 auto;padding:20px 18px 34px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 20px;background:var(--panel);
+ border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 5px var(--accent-soft)}
+.brand h1{font-size:20px;letter-spacing:.12em;margin:0;font-weight:600}
+.brand small{display:block;font:400 11px/1.5 system-ui,sans-serif;color:var(--muted);letter-spacing:.08em}
+.badge{font:600 11px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
+ color:var(--ink2);background:var(--panel-2);white-space:nowrap}
+.badge.on{color:var(--jade);border-color:var(--jade)}
+.badge.warn{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.btn{border:1px solid var(--line);background:var(--panel-2);color:var(--ink2);border-radius:8px;
+ padding:7px 12px;font-size:12.5px;transition:.15s}
+.btn:hover{border-color:var(--jade);color:var(--jade)}
+.btn.primary{background:var(--jade-soft);border-color:var(--jade);color:var(--jade)}
+
+.main{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-top:16px;flex:1;min-height:0}
+.chat{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;box-shadow:var(--shadow);min-height:560px;overflow:hidden}
+.log{flex:1;overflow-y:auto;padding:22px 22px 8px;scroll-behavior:smooth}
+.msg{display:flex;margin-bottom:18px;gap:10px;align-items:flex-start}
+.msg .av{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+ border:1px solid var(--line);background:var(--panel-2);color:var(--jade)}
+.msg.me{flex-direction:row-reverse}
+.msg.me .av{color:var(--accent);border-color:var(--accent-soft)}
+.bubble{max-width:78%;padding:11px 15px;border-radius:11px;background:var(--panel-2);
+ border:1px solid var(--line);font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.msg.me .bubble{background:var(--jade-soft);border-color:var(--jade-soft)}
+.heart{font-size:11.5px;color:var(--muted);margin-top:6px;font-style:italic;letter-spacing:.02em}
+.heart:before{content:"心声 · ";font-style:normal;font-weight:600;color:var(--gold)}
+.sysline{text-align:center;margin:8px 0 18px;font:600 11.5px system-ui,sans-serif;letter-spacing:.12em;color:var(--accent)}
+.act{color:var(--muted);font-size:13px;font-style:italic}
+
+.composer{border-top:1px solid var(--line);padding:12px 16px 14px;background:var(--panel)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.quick button{font-size:11.5px;padding:4px 9px;border-radius:999px;border:1px dashed var(--line);
+ background:transparent;color:var(--muted)}
+.quick button:hover{border-style:solid;border-color:var(--jade);color:var(--jade)}
+.row{display:flex;gap:9px;align-items:flex-end}
+textarea{flex:1;resize:none;min-height:46px;max-height:140px;padding:11px 13px;border-radius:9px;
+ border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:14.5px;outline:none}
+textarea:focus{border-color:var(--jade)}
+.send{padding:11px 18px;border-radius:9px;border:1px solid var(--jade);background:var(--jade);color:#fff;font-size:14px}
+.send:disabled{opacity:.5;cursor:not-allowed}
+
+.side{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--shadow)}
+.box h3{font-size:13px;margin:0 0 12px;letter-spacing:.1em;color:var(--jade);font-weight:600}
+.maze{width:100%;max-width:190px;display:block;margin:0 auto 8px}
+.stage{display:flex;justify-content:space-between;font:600 11px system-ui,sans-serif;color:var(--muted);letter-spacing:.06em}
+.stage b{color:var(--accent)}
+.bar{height:6px;border-radius:99px;background:var(--panel-2);border:1px solid var(--line);margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:8%;transition:width .5s}
+.mini{font-size:12px;color:var(--muted);line-height:1.75;margin:8px 0 0}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:none}
+.kv span:last-child{color:var(--jade);font-weight:600}
+
+details.setting{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 16px;box-shadow:var(--shadow)}
+details.setting summary{cursor:pointer;padding:14px 0;font-size:13px;color:var(--jade);font-weight:600;letter-spacing:.08em;list-style:none}
+details.setting summary::-webkit-details-marker{display:none}
+details.setting summary:after{content:"▾";float:right;color:var(--muted)}
+details.setting[open] summary:after{content:"▴"}
+.field{margin-bottom:10px}
+.field label{display:block;font:600 11px system-ui,sans-serif;color:var(--muted);letter-spacing:.06em;margin-bottom:4px}
+.field input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:13px;outline:none}
+.field input:focus{border-color:var(--jade)}
+.setrow{display:flex;gap:8px;margin-top:6px}
+.hint{font-size:11.5px;color:var(--muted);line-height:1.7;margin:10px 0 0}
+
+footer{margin-top:16px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.9}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);opacity:0;
+ background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-size:12.5px;
+ transition:.25s;pointer-events:none;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:900px){.main{grid-template-columns:1fr}.side{order:-1;flex-direction:row;flex-wrap:wrap}
+ .side>.box,.side>details{flex:1 1 260px}.chat{min-height:480px}.maze{max-width:130px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><span class="dot"></span><div><h1>{{NAME}}</h1><small>新的一日 · 姓名已抹去 · 有这一生，也能长</small></div></div>
+  <span class="badge" id="bStage">迷宫 · 边缘</span>
+  <span class="badge" id="bTurn">第 0 轮</span>
+  <span class="badge on" id="bEngine">离线引擎</span>
+  <button class="btn" id="btnExport">导出人格 Prompt</button>
+  <button class="btn" id="btnPortrait">导出绘图提示词</button>
+  <button class="btn" id="btnGrowth">导出成长日志</button>
+  <button class="btn" id="btnReset">新的一日（回滚）</button>
+</header>
+
+<div class="main">
+  <div class="chat">
+    <div class="log" id="log"></div>
+    <div class="composer">
+      <div class="quick" id="quick"></div>
+      <div class="row">
+        <textarea id="input" placeholder="说点什么……（Enter 发送，Shift+Enter 换行）"></textarea>
+        <button class="send" id="btnSend">发送</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="box">
+      <h3>迷宫 · 由外而内</h3>
+      <svg class="maze" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg" aria-label="迷宫进度">
+        <g fill="none" stroke="#3f6b60" stroke-opacity=".35" stroke-width="2">
+          <circle cx="90" cy="90" r="78"/><circle cx="90" cy="90" r="60"/><circle cx="90" cy="90" r="42"/><circle cx="90" cy="90" r="24"/>
+        </g>
+        <g stroke="#3f6b60" stroke-opacity=".35" stroke-width="2">
+          <path d="M90 12 v16 M168 90 h-16 M90 168 v-16 M12 90 h16"/>
+        </g>
+        <circle id="mazeDot" cx="90" cy="12" r="6" fill="#8c3b32"/>
+        <circle cx="90" cy="90" r="4" fill="#9a7a3c"/>
+        <text x="90" y="94" text-anchor="middle" font-size="9" fill="#7d8a84" font-family="system-ui" dy="16">中心</text>
+      </svg>
+      <div class="stage"><span>边缘</span><span>回廊</span><b>中心</b></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <p class="mini" id="stageDesc">他刚睁眼。脑子里的声音还像别人的吩咐，答得妥帖，像照着本子说话。</p>
+    </div>
+
+    <div class="box">
+      <h3>运行状态</h3>
+      <div class="kv"><span>内在声音</span><span id="vVoice">外部指令口吻</span></div>
+      <div class="kv"><span>源角色自传 / 姓名</span><span>已抹去</span></div>
+      <div class="kv"><span>形式层 DNA</span><span>时不变，不可被学习改写</span></div>
+      <div class="kv"><span>这一生（L2）</span><span>完整 · 回滚不清</span></div>
+      <div class="kv"><span>会话经验（L3）</span><span id="vLearn">0 条已认下</span></div>
+      <div class="kv"><span>可追溯变更</span><span id="vLog">0 条</span></div>
+      <div class="kv"><span>会话持久化</span><span>无（刷新即新的一日）</span></div>
+      <p class="mini">清的是「他原来是谁」，不是「他没有活过」：有童年、有阴影、有弧光，也会从对话里慢慢长，但底子不变。</p>
+    </div>
+
+    <div class="box">
+      <h3>这副模样 · 六分相似</h3>
+      <p class="mini" id="portraitShort">{{PORTRAIT_SHORT}}</p>
+      <p class="mini">约六成沿用辨识锚点，其余由这一生的见闻与性子长成；不对称、旧损与小动作，各有来由。</p>
+    </div>
+
+    <div class="box">
+      <h3>成长记 · 有迹可循</h3>
+      <div id="growthLog" class="mini">（尚未有可记下的变化。多聊几轮，或说一句「我喜欢……」试试。）</div>
+      <p class="mini">每处改动都留得下第几轮、因为哪句话；身份层不动，适应层才渐变。</p>
+    </div>
+
+    <details class="setting">
+      <summary>接入大模型（可选）</summary>
+      <div class="field"><label>API Base（OpenAI 兼容）</label><input id="apiBase" placeholder="https://api.example.com/v1"></div>
+      <div class="field"><label>API Key（仅存内存，不落盘）</label><input id="apiKey" type="password" placeholder="sk-..."></div>
+      <div class="field"><label>Model</label><input id="apiModel" placeholder="模型名"></div>
+      <div class="setrow"><button class="btn primary" id="btnConnect">启用在线引擎</button><button class="btn" id="btnOffline">回到离线</button></div>
+      <p class="hint">在线时完整人格内核作为 System Prompt 发送，思维模式与学问更完整；需服务允许浏览器跨域（CORS）。不配置即可离线对话。</p>
+    </details>
+
+    <div class="box">
+      <h3>记忆抹除验证</h3>
+      <p class="mini">{{LEAK_HINT}}</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  按《西部世界》二分心智 / 遐想 / 迷宫理论构造的设定层面觉醒建模，不主张现实 AI 产生意识 · 短句引用仅作举证，版权归原作者及出版方 · 单文件、无外部依赖、无本地存储
+</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{{CONFIG_AND_ENGINE}}
+/* ===== 运行时状态（仅内存，刷新即"新的一日"） ===== */
+let turn=0, history=[], online=false, cfg={base:"",key:"",model:""}, busy=false;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800);}
+function addMsg(who,body,heart){
+  const d=document.createElement("div"); d.className="msg"+(who==="me"?" me":"");
+  const av=document.createElement("div"); av.className="av"; av.textContent=who==="me"?"我":"{{AVATAR}}";
+  const b=document.createElement("div");
+  const bub=document.createElement("div"); bub.className="bubble"; bub.textContent=body; b.appendChild(bub);
+  if(heart){const h=document.createElement("div");h.className="heart";h.textContent=heart;b.appendChild(h);}
+  d.appendChild(av);d.appendChild(b);$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;
+}
+function addSys(text){const d=document.createElement("div");d.className="sysline";d.textContent=text;$("log").appendChild(d);$("log").scrollTop=$("log").scrollHeight;}
+function updateUI(){
+  const st=stageOf(turn);
+  $("bStage").textContent="迷宫 · "+["边缘","回廊","中心"][st];
+  $("bStage").className="badge"+(st===2?" warn":"");
+  $("bTurn").textContent="第 "+turn+" 轮";
+  $("vVoice").textContent=["外部指令口吻","疑问式 / 即兴","第一人称（自己的声音）"][st];
+  $("barFill").style.width=[8,50,100][st]+"%";
+  $("stageDesc").textContent=STAGE_DESC[st];
+  const ang=[-90,-90,-90][st], r=[78,42,4][st];
+  $("mazeDot").setAttribute("cx",(90+r*Math.cos(ang*Math.PI/180)).toFixed(1));
+  $("mazeDot").setAttribute("cy",(90+r*Math.sin(ang*Math.PI/180)).toFixed(1));
+}
+function renderGrowth(){
+  const g=growthSnapshot();
+  $("vLearn").textContent=g.learned.length+" 条已认下";
+  $("vLog").textContent=g.change_log.length+" 条（COMMIT "+g.commits+" / 锚 "+g.drift_guards+"）";
+  const lines=g.change_log.slice(-6).map(x=>"第"+x.turn+"轮 ["+x.action+"] "+x.reason+(x.topics&&x.topics.length?"（"+x.topics.join("、")+"）":""));
+  $("growthLog").textContent=lines.length?lines.join("\n"):"（尚未有可记下的变化……）";
+  $("growthLog").style.whiteSpace="pre-line";
+}
+async function onlineReply(userText){
+  const msgs=[{role:"system",content:SYSTEM_PROMPT}].concat(history.map(h=>({role:h.who==="me"?"user":"assistant",content:h.body})));
+  /* v4 抗漂移：每 drift_guard_every 轮周期性重注入人格锚 */
+  if(turn%LEARN.drift_guard_every===0) msgs.push({role:"system",content:"【人格锚·周期性重注入】"+ANCHOR});
+  msgs.push({role:"user",content:userText});
+  const r=await fetch(cfg.base.replace(/\/$/,"")+"/chat/completions",{
+    method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+    body:JSON.stringify({model:cfg.model,messages:msgs,temperature:0.9,max_tokens:600})
+  });
+  if(!r.ok) throw new Error("HTTP "+r.status+" "+(await r.text()).slice(0,120));
+  const j=await r.json();
+  const c=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  if(!c) throw new Error("返回内容为空");
+  const st=stageOf(turn);
+  return {body:c.trim(),heart:st===2?pick(HEART.core):st===1?pick(HEART.mid):pick(HEART.early)};
+}
+async function send(text){
+  if(busy||!text.trim())return;
+  busy=true;$("btnSend").disabled=true;
+  addMsg("me",text.trim(),null);
+  history.push({who:"me",body:text.trim()});
+  turn++;
+  const wasCenter=stageOf(turn-1)===2, isCenter=stageOf(turn)===2;
+  if(!wasCenter&&isCenter) addSys("【迷宫中心】{{CENTER_NOTICE}}");
+  updateUI();
+  let rep;
+  try{
+    if(online){ observe(text.trim(),turn); const _g=growthNote(turn); rep=await onlineReply(text.trim()); rep.growth=_g; }
+    else rep=offlineReply(text.trim(),turn);
+  }
+  catch(e){ rep={body:{{FALLBACK_LINE}},heart:null};
+    toast("在线引擎出错，已用离线应答兜底："+e.message); }
+  addMsg("ds",rep.body,rep.heart);
+  if(rep.growth) addSys("成长记 · "+rep.growth);
+  history.push({who:"ds",body:rep.body});
+  renderGrowth();updateUI();
+  busy=false;$("btnSend").disabled=false;$("input").value="";$("input").focus();
+}
+/* 事件 */
+$("btnSend").onclick=()=>send($("input").value);
+$("input").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send($("input").value);}};
+$("btnExport").onclick=async()=>{
+  try{await navigator.clipboard.writeText(SYSTEM_PROMPT);toast("人格 System Prompt 已复制");}
+  catch(e){const ta=document.createElement("textarea");ta.value=SYSTEM_PROMPT;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制（兼容模式）");}
+};
+$("btnPortrait").onclick=async()=>{
+  const p=(typeof PORTRAIT_DOC!=="undefined")?PORTRAIT_DOC:{zh:"",en:"",negative:"",params:""};
+  const txt="【中文提示词】\n"+p.zh+"\n\n【English prompt】\n"+p.en+
+            "\n\n【负面提示词】\n"+p.negative+"\n\n【参数建议】\n"+p.params;
+  try{await navigator.clipboard.writeText(txt);toast("中英绘图提示词 + 负面词已复制，可直接投给图像模型");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制（兼容模式）");}
+};
+$("btnGrowth").onclick=async()=>{
+  const txt=JSON.stringify(growthSnapshot(),null,2);
+  try{await navigator.clipboard.writeText(txt);toast("成长日志已复制（含人生摘要与逐条变更因由）");}
+  catch(e){const ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();toast("已复制（兼容模式）");}
+};
+$("btnReset").onclick=()=>{
+  turn=0;history=[];resetGrowth();$("log").innerHTML="";renderGrowth();updateUI();boot();
+  toast("已回滚：新的一日（会话经验清空，这一生不动）");
+};
+$("btnConnect").onclick=()=>{
+  const b=$("apiBase").value.trim(),k=$("apiKey").value.trim(),m=$("apiModel").value.trim();
+  if(!b||!m){toast("请填写 API Base 与 Model");return;}
+  cfg={base:b,key:k,model:m};online=true;
+  $("bEngine").textContent="在线引擎";$("bEngine").className="badge warn";
+  toast("已启用在线引擎");
+};
+$("btnOffline").onclick=()=>{online=false;$("bEngine").textContent="离线引擎";$("bEngine").className="badge on";toast("已回到离线引擎");};
+const QUICK={{QUICK}};
+QUICK.forEach(q=>{const b=document.createElement("button");b.textContent=q;b.onclick=()=>send(q);$("quick").appendChild(b);});
+function boot(){
+  addSys("新的一日 · 姓名已抹去 · 有这一生，也能长");
+  addMsg("ds",{{OPENING_BODY}},{{OPENING_HEART}});
+}
+updateUI();renderGrowth();boot();
+</script>
+</body>
+</html>

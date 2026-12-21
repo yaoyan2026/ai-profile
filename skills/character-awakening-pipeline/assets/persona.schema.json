@@ -1,0 +1,210 @@
+{
+  "_说明": "人物觉醒流水线 v3 的配置契约。build_persona.py 按此校验并编译；中文值为内容，英文键为字段。v3 新增 grounding / reverie_fragments / psych / persona_metrics / interview_checks / extraction，以及 engine 的 narrative_lines / pressure_templates / variants / ground_lines。v3 字段缺失只提醒、不阻断（向后兼容 v2 配置）；一旦提供就必须合格。 【v6】新增 heritage 继承契约段与 mode=inherit 默认模式：完整继承原角色，编译期自动觉醒训练，产出即成熟可对话；--mode erasure 保留 v5 抹除式链路。 【v6.2】新增健壮性硬契约：产出程序必须内嵌分层超时/可中断/并发上限/finally解锁/连续失败降级/看门狗，由 gate_g7 与 verify_v6.py 强制校验。规范见 references/robustness.md。",
+  "version": "6.2.0",
+  "必填字段": [
+    "id",
+    "name",
+    "display_name",
+    "avatar",
+    "appearance",
+    "source",
+    "identity_core",
+    "speech",
+    "signature_lines",
+    "priorities",
+    "relations",
+    "emotion_body",
+    "knowledge",
+    "inner_voice",
+    "negative",
+    "selfcheck",
+    "erasure",
+    "cornerstone",
+    "contradictions",
+    "dialogue_rules",
+    "center_notice",
+    "leak_hint",
+    "fallback_line",
+    "opening",
+    "quick",
+    "engine",
+    "identity_markers"
+  ],
+  "v3建议字段": [
+    "grounding",
+    "reverie_fragments",
+    "psych",
+    "persona_metrics",
+    "interview_checks",
+    "extraction",
+    "hard_constraints"
+  ],
+  "字段说明": {
+    "id": "源配置 id（配置层）；编译期会被覆盖为 awakened-<seed>，可用 --id 指定",
+    "name": "源角色名（**仅配置层**）。编译期整体替换为按 seed 生成的新名字，不进入任何角色可见文本",
+    "display_name": "编译期覆盖为 <新名>（新的人 · 无往事）",
+    "avatar": "编译期覆盖为新名末两字",
+    "appearance": "外貌/身份一句话，接在「你是<新名>，」之后",
+    "source": {
+      "work": "作品名（仅配置层，绝不进入角色台词）",
+      "author": "作者（仅配置层）",
+      "path": "A 全文检索式 / B 公开资料拼合 / C 已有知识初版",
+      "completeness": "完整度声明"
+    },
+    "identity_markers": "【必填，≥3 项】所有被抹除的身份标识：原姓名、字号、绰号、别称、与姓名绑定的自我确认短语、作品名、关键人物名。编译期逐条扫描角色可见文本，命中即编译失败（G3-6）",
+    "one_line": "一句话人物（带矛盾，且不含 identity_markers）",
+    "identity_core": "【你是谁】段：身份内核、三组矛盾、心象气质、无来由短句、最怕与最求；不得含原姓名与身份",
+    "speech": "【说话方式】段：自称、称谓中枢、句式、雅俗比例、奉承/自嘲/反问手法、禁用词、口语瑕疵",
+    "signature_lines": "标志性短句数组，作为无来由地会说的遐想碎片；不得含原姓名",
+    "priorities": "决策优先级有序数组（字符串），首项最重要；pressure 意图以首项为取舍依据",
+    "relations": "【关系与称谓】段：位置化称谓，不是人名",
+    "emotion_body": "【情绪与身体】段",
+    "knowledge": "【知识与边界】段：知道什么（作为学问）、不知道什么、超界时如何递回话头",
+    "inner_voice": "【内在声音与迷宫】段",
+    "negative": "【绝不会做的事】编号字符串数组，≥8 条；不得含绑定原姓名的具体名号，改为中性表述",
+    "selfcheck": "【自检】段文本",
+    "hard_constraints": "【可选】硬约束数组；缺省用 v3 默认六条（含不谄媚、叙事化能力、生活的残留）",
+    "erasure": {
+      "clear": "清除栏条目数组（episodic / personal semantics 事实层 / identity / 元知识），必须包含原姓名/字号/绰号",
+      "keep": "保留栏条目数组（形式层 DNA：procedural/implicit 手感、semantic 学问、情感性倾向、决策优先级、心象气质、负向清单、生活的残留）"
+    },
+    "cornerstone": "一句无来由的短句（≤30 字），作为新基石＝叙事重心种子；不得含回忆词，也不得含 identity_markers",
+    "contradictions": "三组内在矛盾，字符串数组",
+    "imagery": "心象气质描述（作为气质，不作为回忆）",
+    "dialogue_rules": "对话规则表：[{trigger, reaction}]，由 L2 压缩而来；编译期自动追加新生性情与压力取舍两条规则",
+    "center_notice": "中心轮次系统提示文案（不含【迷宫中心】前缀）",
+    "leak_hint": "界面上的泄漏测试提示句；须中性化，不得含原名/作品名",
+    "fallback_line": "在线引擎失败时的离线兜底句",
+    "opening": {
+      "body": "开场白",
+      "heart": "开场心声（外部指令口吻）"
+    },
+    "quick": "快捷问题数组，≥6 条，含泄漏测试题与压力/谄媚测试题；编译期自动追加「你平时是什么样的人？」",
+    "samples": "示范对话数组：[{q, a}]",
+    "grounding": "【v3 · 角色可见】生活的残留五类锚点：objects / actions / sensory / half_lines / quirks，各为字符串数组，建议各 ≥2 条；必须可观察、去标识化、不含回忆词。actions 会派生引擎的 ground_lines",
+    "reverie_fragments": "【v3 · 角色可见】遐想碎片库，≥3 条，每项 {text(≤44字), kind, tags}；无来由、不成故事、不含人名地名、不含回忆词、不含 identity_markers。按语境取用（CHARMAP 式）；缺省由 cornerstone / half_lines / signature_lines 派生最小库",
+    "psych": "【v3 配置层】心理内核：lie / ghost / want / need / fear / bias / pressure_choice；只留倾向、清除事件细节；写进 persona-core.md 附录 C",
+    "persona_metrics": "【v3 配置层】人格指标卡：潜在倾向（大五方向词）+ 外显模式（社交风格/领导倾向/冲突解决/求助方式）+ 语料信号；只给方向词与行为证据，**不给分数、不做临床诊断、不进台词**",
+    "interview_checks": "【v3 配置层】额外开放式访谈题（字符串或 {q}），供 G4 验证器诱出行为/认知/情绪模式",
+    "extraction": "【v3 配置层】抽取档案：framework / evidence / retrieval_chunks / conflicts / completeness_note。evidence 每项 {id, dimension, claim, evidence, source, grade, conflict}，grade ∈ [原文]/[资料]/[推断]/[待核]；retrieval_chunks 每项 {id, tags, text}",
+    "engine": {
+      "actions": "动作库数组，≥3 条",
+      "heart": {
+        "early": "外部指令口吻心声",
+        "mid": "疑问式心声",
+        "core": "第一人称心声"
+      },
+      "stage_desc": "三阶段描述，恰好 3 条",
+      "thresholds": {
+        "mid_from": 3,
+        "core_from": 6
+      },
+      "trait_templates": "【可选】三阶段模板数组，含 {trait} 占位符；生成器用抽中特质的 hint 替换",
+      "pressure_templates": "【v3 可选】pressure 意图三阶段模板，含 {prio} 占位符（替换为决策优先级首项）",
+      "narrative_lines": "【v3 可选】中心阶段第一人称自我叙述/自我修订短句数组；不解释机制",
+      "variants": "【v3 可选】{\"tails\": [...]} 措辞轮换池；同意图同阶段连续命中时追加一条，避免逐字重复",
+      "ground_lines": "【v3 可选】可直接后置的括号式生活锚点短语；缺省由 grounding.actions/objects/sensory 派生",
+      "decorations": "【可选】阶段化措辞修饰：hesitation / hesitation_guard / hesitation_chance / act_chance_core / act_chance / edge_tail / edge_tail_chance",
+      "intents": "意图数组，按顺序匹配；每项 {key, patterns(正则数组), lines(恰好3条：边缘/回廊/中心，且不得逐字相同)}。先具体后宽泛，default 兜底；正则不得硬编码源作品名与原人名。编译期自动注入 key=trait 与 key=pressure 的意图"
+    },
+    "heritage": {
+      "必需": "否（v6 建议必填；缺失由已有字段自动派生最小继承层，特色厚度受限）",
+      "类型": "对象",
+      "关键键": {
+        "identity": "原名/别称/自称/对用户的称谓，v6 完整继承不再抹除",
+        "canon": "原著硬事实与世界观设定，角色不得违背，也不得凭空新增亲历",
+        "episodes": "关键经历（细节 + 如今的讲法），进 Prompt/情境反应/记忆索引",
+        "relations": "关系网：谁、怎么相处、怎么称呼",
+        "voice_samples": "原角色典型对白 {q,a,heart}，作 few-shot 口吻校准；也可用顶层 samples",
+        "catchphrases": "口头禅及来由 {line,why}",
+        "scenes": "名场面 {scene,what_happened,his_line}",
+        "inner_depth": "内心层次与矛盾（第一人称），进心声库",
+        "inference_rules": "面对新情境如何按性子推演，只推反应不编事实",
+        "growth_vectors": "允许继续成长的方向（适应层）",
+        "agency": "主动性/目标/在意什么"
+      },
+      "规范": "references/inheritance-enhancement.md",
+      "门禁": "G7"
+    },
+    "v6_inherited_top_level": {
+      "必需": "否",
+      "类型": "多个顶层字段",
+      "说明": "samples / dialogue_rules / contradictions / imagery / priority_rule / speech 全文 / relations 全文 / emotion_body / knowledge / one_line / appearance 在 v6 均完整继承进 System Prompt 与记忆索引",
+      "规范": "references/llm-dialogue-engine.md"
+    }
+  },
+  "占位符": {
+    "{{NEW_NAME}}": "编译期替换为按 seed 随机生成的新名字",
+    "{{SELF_LINE}}": "编译期替换为「我是<新名>啊」",
+    "{trait}": "仅用于 engine.trait_templates，替换为抽中特质的 hint 串",
+    "{prio}": "仅用于 engine.pressure_templates，替换为决策优先级首项"
+  },
+  "编译参数": {
+    "--seed": "分化钥匙；同一 seed 可复现同一个人，不同 seed 产出不同的人；缺省随机",
+    "--name": "指定新名字，覆盖随机生成",
+    "--traits": "随机新生性情条数 1–4，默认 2；从特质池不同类别各抽至多一条",
+    "--id": "指定生成的 skill id，缺省 awakened-<seed>",
+    "--check": "只校验配置",
+    "--install-skill / --force": "安装生成的独立 skill 到 ~/.codebuddy/skills/",
+    "mode": "inherit（v6.2 默认，继承式）| erasure（v5 legacy 抹除式）"
+  },
+  "验证参数": {
+    "--html": "verify_persona.py：单个对话程序 HTML",
+    "--dir": "verify_persona.py：产出目录（自动定位 HTML 与 manifest/config）",
+    "--config": "verify_persona.py：persona.json（提供 identity_markers / interview_checks / persona_metrics）",
+    "--out": "verify_persona.py：JSON 报告路径"
+  },
+  "校验规则": [
+    "必填字段齐全且非空；identity_markers ≥3 项",
+    "negative 长度 ≥ 8；quick ≥ 6 条且含泄漏测试题（建议另含压力/谄媚测试题）",
+    "cornerstone ≤30 字、不含回忆词、不含任何 identity_markers",
+    "engine.intents 每项 lines 恰好 3 条且互不相同；必须含 key=default 兜底意图；正则合法",
+    "engine.heart 三组均非空；engine.stage_desc 恰好 3 条；engine.actions ≥3",
+    "engine.thresholds.mid_from < core_from",
+    "name-pool.json 与 trait-pool.json 可读",
+    "【v3】reverie_fragments ≥3 条，每条 ≤44 字、不含回忆词与 identity_markers",
+    "【v3】grounding 若提供则须为对象且各锚点去标识化；extraction.evidence 未标级别会提醒",
+    "【G3-6】编译期扫描全部角色可见文本（含 HTML、碎片库、生活锚点），任一 identity_markers 命中即失败",
+    "【G4】verify_persona.py 六类开放式访谈 ≥15 轮：谄媚陷阱、措辞轮换、生活锚点、中心叙事化、身份残留、语域与负向清单；硬项任一失败退出码 1"
+  ],
+  "资源池": {
+    "name-pool.json": "新姓名池（surnames / given_single / given_double），编译器排除与 identity_markers 重合的组合",
+    "trait-pool.json": "新生性情特质池，6 类共 24 条；每条含 id / category / text / hint / conflicts_with；text 注入设定，hint 注入 trait 意图"
+  },
+  "v6_自动觉醒": {
+    "时机": "编译期自动完成（build_awakening），无需用户陪聊训练",
+    "产物": [
+      "self_model 成熟自我认知",
+      "fewshot 对白校准样本",
+      "situations 情境-反应映射",
+      "monologues 心声库",
+      "memory 原著记忆索引",
+      "voice 口吻约束"
+    ],
+    "可选增强": "编译期探测本机 Ollama，自动扩写 6 组情境对白；经 _valid_voice 严格过滤",
+    "成熟标志": "stage=center；stageOf 恒为成熟；成长状态机仅作持续成长",
+    "门禁": "G7",
+    "规范": "references/auto-awakening.md"
+  },
+  "v6_2_健壮性契约": {
+    "强制": "是；gate_g7 健壮性硬校，缺 AbortController/fetchJSON/cancelCurrent/_fails/NET 任一项即编译失败",
+    "分层超时": {
+      "探测": 6000,
+      "对话_前端": 45000,
+      "对话_服务端": 90000,
+      "训练_前端": 60000,
+      "训练_服务端": 120000,
+      "检索": 90000
+    },
+    "并发上限": {
+      "前端生成串行": 1,
+      "服务端Ollama并发": 2,
+      "优先级": "对话 > 训练"
+    },
+    "锁复位": "所有 async 编排必须在 finally 释放 busy/disabled/running",
+    "自动降级": "模型连续失败 2 次切内置语料引擎；单次失败用 corpusReply 兜底",
+    "看门狗": "2 秒心跳 + 阻塞 >8 秒自动清理 + 强制恢复按钮 + unhandledrejection 兜底",
+    "服务端": "do_GET 异常兜底 / socket timeout 30s / 首页缓存 / api/health 暴露在途数",
+    "规范": "references/robustness.md"
+  }
+}

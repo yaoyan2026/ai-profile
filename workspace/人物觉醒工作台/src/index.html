@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>人物觉醒工作台 v8.5 · 灵魂重建 → 剧团工坊 → 创作技法库 · 本机常驻</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span><div>
+      <h1>人物觉醒工作台</h1>
+      <small>v8.5 · 原著蒸馏 → 意识觉醒 → 灵魂重建 → 剧团工坊（创作技法库 · 完整剧情 · 小说片段 · 完整角色 · 时代考据）→ 角色库常驻</small>
+    </div></div>
+    <span class="badge" id="bBridge">桥接：未连接</span>
+    <span class="badge" id="bEngine">离线引擎</span>
+    <span class="badge" id="bPhase">阶段：待觉醒</span>
+    <span class="badge" id="bGate">门禁：待开始</span>
+    <span class="badge" id="bNet" title="当前在途请求 / 排队请求">通道：空闲</span>
+    <button class="btn sm" id="btnRecover" title="中断全部在途请求、解除按钮锁定，页面立即恢复可操作">强制恢复</button>
+    <button class="btn sm" id="btnSelfHeal" title="自动诊断并修复启动端、主程序与桥接的常见故障">一键修复</button>
+    <button class="btn sm" id="btnHelp">使用说明</button>
+  </header>
+
+  <div class="card" id="cardSelfHeal" style="display:none">
+    <h2>一键修复 · 故障自诊断与自修复</h2>
+    <div class="notice" id="selfHealNote">点击「开始诊断」检查启动端、主程序与桥接的常见故障；发现可修复项后点「自动修复」即可。页面打不开时，也可双击桌面「人物觉醒工作台 一键修复.bat」独立修复。</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <button class="btn sm" id="btnShDiag">开始诊断</button>
+      <button class="btn sm" id="btnShFix">自动修复</button>
+      <button class="btn sm" id="btnShReload">修复后刷新页面</button>
+      <button class="btn sm" id="btnShClose">收起</button>
+    </div>
+    <div id="shReport" style="font-size:13px;line-height:1.7"></div>
+  </div>
+
+  <div class="steps" id="steps">
+    <button data-step="1" class="cur">① 原著 / 搜索</button>
+    <button data-step="2">② 提取蒸馏</button>
+    <button data-step="3">③ 编辑成果</button>
+    <button data-step="4">④ 意识觉醒</button>
+    <button data-step="5">⑤ 知识库</button>
+    <button data-step="6">⑥ 自我训练（50 轮）</button>
+    <button data-step="7">⑦ 对话</button>
+    <button data-step="8">⑧ 全新人物成果</button>
+  </div>
+
+  <div id="viewInput">
+    <!-- ① 原著输入 / 自行搜索 -->
+    <div class="card" id="cardInput">
+      <h2>① 原著输入 · 粘贴原文或让程序自行搜索下载 TXT</h2>
+      <div class="grid3">
+        <div class="field"><label>作品名</label><input id="fWork" placeholder="例如：剑来"></div>
+        <div class="field"><label>作者（可选）</label><input id="fAuthor" placeholder="例如：烽火戏诸侯"></div>
+        <div class="field"><label>要蒸馏的角色名</label><input id="fChar" placeholder="例如：崔东山"></div>
+      </div>
+      <div class="grid3" style="margin-top:10px">
+        <div class="field"><label>随机种子 seed（留空则每次不同）</label><input id="fSeed" inputmode="numeric" placeholder="例如：20261217"></div>
+        <div class="field"><label>随机新生性情条数（1–4）</label>
+          <select id="fTraits"><option value="1">1 条</option><option value="2" selected>2 条</option><option value="3">3 条</option><option value="4">4 条</option></select></div>
+        <div class="field"><label>TXT 直链（可选，点「下载直链」填入）</label><input id="fUrl" placeholder="https://.../book.txt"></div>
+      </div>
+      <h3>自行搜索（无法输入原著时）</h3>
+      <div class="row">
+        <input id="fQuery" style="flex:1;min-width:200px" placeholder="搜索词，留空则用「作品名 全文 txt 下载」">
+        <button class="btn" id="btnSearch">🔎 自行搜索并下载 TXT</button>
+        <button class="btn" id="btnFetch">下载直链</button>
+      </div>
+      <div class="hint" id="searchNote" style="margin-top:6px">单独打开本文件时，搜索/下载需启动同目录下的「网络桥接」；纯本地模式可直接粘贴文本或导入 .txt 文件。</div>
+      <div class="cand" id="cand"></div>
+      <h3>原著全文（本地处理，不上传）</h3>
+      <textarea class="big" id="fText" placeholder="把原著 TXT 全文粘贴到这里。程序会在本地做六层二十四维取证：句子切分、对话行、重复短句、动作/物件/场景/价值词频、共现人名与别称……"></textarea>
+      <div class="toolbar">
+        <label class="btn sm" style="display:inline-block">导入 .txt 文件<input type="file" id="fFile" accept=".txt,.text,text/plain" style="display:none"></label>
+        <button class="btn sm" id="btnDemo">填入示例原文</button>
+        <button class="btn sm" id="btnClearText">清空原文</button>
+        <span class="hint" id="textStat">0 字</span>
+      </div>
+      <div class="row end" style="margin-top:8px">
+        <button class="btn hot" id="btnDistill">② 提取 / 蒸馏该角色</button>
+      </div>
+      <div class="notice" id="distillNotice" style="display:none"></div>
+    </div>
+
+    <!-- ③ 蒸馏成果可编辑 -->
+    <div class="card" id="cardDraft" style="display:none">
+      <h2>③ 蒸馏成果 · 可修改（改完再觉醒）</h2>
+      <div class="tabs" id="draftTabs">
+        <button data-p="dPreview" class="on">成果预览</button>
+        <button data-p="dEdit">编辑 JSON（全字段）</button>
+        <button data-p="dQuick">快捷编辑常用字段</button>
+        <button data-p="dEcho">原著呼应索引</button>
+      </div>
+      <div class="pane on" id="dPreview"><div class="md" id="draftMd"></div></div>
+      <div class="pane" id="dEdit">
+        <div class="hint">直接改字段后点「保存修改」；改坏可「恢复原始稿」。所有字段都会进入觉醒流程。</div>
+        <textarea class="json" id="draftJson"></textarea>
+        <div class="toolbar">
+          <button class="btn sm" id="btnSaveDraft">保存修改</button>
+          <button class="btn sm" id="btnCheckDraft">校验蒸馏稿</button>
+          <button class="btn sm" id="btnRestoreDraft">恢复原始稿</button>
+          <button class="btn sm" id="btnDownloadDraft">下载蒸馏稿 .json</button>
+        </div>
+      </div>
+      <div class="pane" id="dQuick"><div class="grid2" id="quickFields"></div>
+        <div class="toolbar"><button class="btn sm primary" id="btnSaveQuick">写回蒸馏稿</button></div>
+      </div>
+      <div class="pane" id="dEcho"><div class="md" id="echoMd"></div></div>
+      <div class="notice" id="draftGate"></div>
+      <h3>西部世界 · 意识觉醒五步法（点下方按钮执行）</h3>
+      <div class="md" id="stepsMd" style="font-size:12.6px"></div>
+      <div class="row end" style="margin-top:10px">
+        <button class="btn hot" id="btnAwaken">④ 意识觉醒（抹去姓名与自传，成为全新的人）</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 觉醒后工作台：严格顺序路径 ⑤ 知识库 → ⑥ 自我训练 → ⑦ 对话 → ⑧ 全新人物成果 -->
+  <div id="viewWork" style="display:none">
+    <!-- 觉醒概览（常驻） -->
+    <div class="card" id="cardAwaken">
+      <h2>④ 觉醒完成 · <span id="wName">—</span> <span class="badge on" id="wSeed">seed —</span></h2>
+      <div class="status" id="wStatus"></div>
+      <div class="gates" id="wGates" style="margin-top:10px"></div>
+      <div class="toolbar">
+        <button class="btn sm" id="btnBackInput">← 回到原著 / 重新蒸馏</button>
+        <button class="btn sm" id="btnReawaken">换 seed 再觉醒一个人</button>
+        <button class="btn sm" id="btnManifest">下载觉醒记录 .json</button>
+        <button class="btn sm" id="btnExportHtml">导出独立对话程序 .html</button>
+      </div>
+    </div>
+
+    <!-- ⑤ 知识库（觉醒之后紧跟）：v6.9 分为三类 -->
+    <div class="card" id="cardKB">
+      <h2>⑤ 知识库 · 三类知识 <span class="badge" id="bKB">0 份 / 0 段</span></h2>
+      <div class="notice" id="kbLead">意识觉醒之后、自我训练之前，这个人带着三类知识：<b>① 手动添加</b>（你投喂的书）、
+        <b>② 人物自有</b>（蒸馏时从原著提取的「他本来就知道的信息与本事」，自动入库）、<b>③ 外部知识</b>（按人物设定线索联网补全的典籍常识）。
+        ⑥ 训练按情境、⑦ 对话按提问调取；只化用见识、不冒充亲历。</div>
+      <div class="tabs" id="kbTabs">
+        <button data-b="manual" class="on">① 手动添加 <span id="kbNManual">0</span></button>
+        <button data-b="own">② 人物自有 <span id="kbNOwn">0</span></button>
+        <button data-b="external">③ 外部知识 <span id="kbNExt">0</span></button>
+      </div>
+
+      <!-- ① 手动添加 -->
+      <div class="kbpane on" id="kbPaneManual">
+        <div class="row" style="margin-top:10px">
+          <label class="btn sm" style="display:inline-block">导入电子书 / 文字资料<input type="file" id="kbFile" multiple accept=".txt,.text,.md,.csv,.json,.epub,.docx" style="display:none"></label>
+          <button class="btn sm" id="btnKBPaste">加入下方粘贴的文字</button>
+          <button class="btn sm" id="btnKBClear">清空本类</button>
+        </div>
+        <div class="hint" style="margin-top:6px">支持 TXT / MD / CSV / JSON / EPUB / DOCX；EPUB、DOCX 与 GBK 中文编码由桥接协助解析。单文件 ≤24MB，总片段上限 500。不写入浏览器存储。</div>
+        <textarea class="big" id="kbPaste" placeholder="也可直接把一段资料粘贴到这里，再点「加入下方粘贴的文字」……"></textarea>
+      </div>
+
+      <!-- ② 人物自有 -->
+      <div class="kbpane" id="kbPaneOwn">
+        <div class="notice ok" id="ownLead" style="margin-top:10px">蒸馏时已把原著中<b>这个人知道的信息、学问与掌握的本事</b>整理入库。它属于人物自己，取用时不说是从书上看来的。</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn sm" id="btnOwnReseed">从蒸馏稿重新提取自有知识</button>
+          <button class="btn sm" id="btnOwnClear">清空本类</button>
+        </div>
+      </div>
+
+      <!-- ③ 外部知识 -->
+      <div class="kbpane" id="kbPaneExternal">
+        <div class="notice" id="extLead" style="margin-top:10px">按人物设定里的知识线索（如「熟知四书五经」）<b>自行联网检索</b>典籍与常识，补全为他可调用的外部知识。需先启动网络桥接；离线可跳过。</div>
+        <div class="row" style="margin-top:8px">
+          <input id="extQuery" style="flex:1;min-width:180px" placeholder="检索词，留空则按人物设定自动识别（如：四书五经）">
+          <button class="btn sm" id="btnExtDetect">识别设定线索</button>
+          <button class="btn sm primary" id="btnExtEnrich">联网补全外部知识</button>
+          <button class="btn sm" id="btnExtClear">清空本类</button>
+        </div>
+        <div class="hint" id="extSeeds" style="margin-top:6px">（尚未识别；点「识别设定线索」查看将检索哪些主题）</div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <input id="kbQuery" style="flex:1;min-width:180px" placeholder="试检索：输入一个词，看这个人会调取哪段资料（三类合并）">
+        <button class="btn sm" id="btnKBSearch">试检索</button>
+        <label class="hint" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="kbInjectTrain" checked> 注入 ⑥ 训练</label>
+        <label class="hint" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="kbInjectChat" checked> 注入 ⑦ 对话</label>
+      </div>
+      <div class="grid2" style="margin-top:6px">
+        <div><h3>已入库资料（三类）</h3><pre class="doc" id="kbList" style="max-height:220px;min-height:70px">（尚未投喂资料）</pre></div>
+        <div><h3>检索结果 / 调取记录</h3><pre class="doc" id="kbHits" style="max-height:220px;min-height:70px">（可先试检索）</pre></div>
+      </div>
+      <div class="notice" id="kbProg" style="display:none"></div>
+      <div class="row end" style="margin-top:10px">
+        <button class="btn sm" id="btnKBExport">下载索引 .json</button>
+        <button class="btn sm" id="btnSkipKB">不投喂，直接进入 ⑥ 自我训练</button>
+        <button class="btn hot" id="btnFinishKB">完成知识库 · 进入 ⑥ 自我训练 →</button>
+      </div>
+    </div>
+
+    <!-- ⑥ 自我训练（知识库之后，默认 50 轮） -->
+    <div class="card" id="cardTrain">
+      <h2>⑥ 自我训练 · 本地大模型 <span class="badge" id="bOllama">未探测</span></h2>
+      <div class="notice" id="trainLead">知识库之后本步骤会<b>默认自动进行 50 轮自我训练</b>：本机 Ollama 按这个人物的口吻扩写对白语料，每轮还会按情境调取 ⑤ 知识库里的一段资料化用见识；训练完成后才开放 ⑦ 对话。只增「说法」层，不改写人格锚与这一生，全部在本机完成。</div>
+      <div class="row" style="margin-top:10px">
+        <select id="ollamaModel" style="flex:1;min-width:200px" title="对话用模型"></select>
+        <button class="btn sm" id="btnOllamaProbe">重新探测</button>
+        <button class="btn sm primary" id="btnOllamaConnect">连接为对话引擎</button>
+        <button class="btn sm" id="btnOllamaOffline">回离线</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="ollamaHost" style="flex:1;min-width:200px" placeholder="Ollama 地址（可选），如 http://127.0.0.1:11434 或另一台机器的 http://192.168.1.9:11434" value="http://127.0.0.1:11434">
+        <button class="btn sm" id="btnOllamaHost" title="用上面填写的地址重新探测">按此地址探测</button>
+      </div>
+      <div class="hint" id="ollamaHint" style="margin-top:6px">连不上时：双击同目录「启动工作台.bat」启动桥接，再用浏览器打开 <b>http://127.0.0.1:8791/</b>；桥接会同源转发到本地 Ollama，绕开浏览器的跨域限制。若 Ollama 在别的机器，把地址填到上方再点「按此地址探测」。</div>
+      <div class="row" style="margin-top:8px">
+        <span class="hint">训练模型</span>
+        <select id="trainModel" style="flex:1;min-width:180px"></select>
+        <span class="hint">轮次（每轮 3 组）</span>
+        <select id="trainRounds"><option value="2">2 轮</option><option value="3">3 轮</option><option value="6">6 轮</option><option value="10">10 轮</option><option value="30">30 轮</option><option value="50" selected>50 轮</option></select>
+        <button class="btn hot sm" id="btnTrain">开始自我训练</button>
+        <button class="btn sm" id="btnTrainStop">停止</button>
+        <button class="btn sm" id="btnTrainDownload">下载语料 .json</button>
+        <button class="btn sm" id="btnTrainClear">清空语料</button>
+        <label class="hint" style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="trainInject" checked> 注入对话</label>
+      </div>
+      <div class="notice" id="trainProg" style="display:none"></div>
+      <div class="grid2" style="margin-top:6px">
+        <div><h3>训练报告</h3><pre class="doc" id="trainReport" style="max-height:280px;min-height:80px">（尚未训练）</pre></div>
+        <div><h3>新增语料</h3><pre class="doc" id="trainCorpus" style="max-height:280px;min-height:80px">（尚未训练）</pre></div>
+      </div>
+      <div class="row end" style="margin-top:10px">
+        <button class="btn sm" id="btnSkipTrain" title="本机无 Ollama 或不想等满 50 轮时使用">跳过训练，直接进入 ⑦ 对话</button>
+        <button class="btn hot" id="btnEnterChat" disabled>训练完成 · 进入 ⑦ 对话 →</button>
+      </div>
+    </div>
+
+    <!-- ⑦ 对话（训练完成后才出现） -->
+    <div id="phaseChat" style="display:none">
+      <div class="card" id="cardChatIntro">
+        <h2>⑦ 与训练完成的 <span id="chatName">—</span> 对话</h2>
+        <div class="notice ok" id="chatLead"></div>
+        <div class="toolbar" style="margin:0">
+          <span class="badge on" id="bChatEngine">本地大模型：待连接</span>
+          <button class="btn sm" id="btnBackTrain">← 返回 ⑥ 自我训练（可再训练）</button>
+          <button class="btn sm" id="btnBackKB">← 返回 ⑤ 知识库（可补充资料）</button>
+        </div>
+      </div>
+      <div class="chat" id="chatBox">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <b style="font-size:14px" id="chatTitle">对话栏</b>
+          <span class="badge" id="bStage">迷宫 · 边缘</span>
+          <span class="badge" id="bTurn">第 0 轮</span>
+          <span class="badge on" id="bAsk">主动提问：开</span>
+        </div>
+        <div class="log" id="log"></div>
+        <div class="composer">
+          <div class="quick" id="quick"></div>
+          <div class="row"><input id="chatInput" placeholder="和这个训练完成的人说句话……（Enter 发送）">
+            <button class="btn primary" id="btnSend">发送</button></div>
+          <div class="toolbar" style="margin:8px 0 0">
+            <button class="btn sm" id="btnAsk">让 TA 问我</button>
+            <button class="btn sm" id="btnToggleAsk">主动提问开/关</button>
+            <button class="btn sm" id="btnReset">新的一日</button>
+            <button class="btn sm" id="btnGrowth">成长日志</button>
+            <button class="btn sm" id="btnExportPrompt">导出 Prompt</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input id="apiBase" style="flex:1;min-width:110px" placeholder="API Base（可选）">
+            <input id="apiKey" style="flex:1;min-width:90px" placeholder="Key" type="password">
+            <input id="apiModel" style="flex:1;min-width:90px" placeholder="Model">
+            <button class="btn sm" id="btnConnect">接在线</button>
+            <button class="btn sm" id="btnOffline">回离线</button>
+          </div>
+          <div class="hint" style="margin-top:6px">对话引擎：<b>本地 Ollama 优先</b>（觉醒人格 + 50 轮自我训练语料 + 知识库概览；每轮还会按提问检索 ⑤ 知识库片段一起交给模型）；在线兼容接口为可选增强，都不填则回内置离线引擎。</div>
+          <div class="row end" style="margin-top:10px">
+            <button class="btn hot" id="btnFinishChat">暂时完成对话 → 生成 ⑧ 全新人物成果</button>
+          </div>
+          <div class="hint" style="margin-top:4px">按下后才会依据「知识库 + 训练成果 + 对话结果」合成最后的全新人物成果；此前 ⑧ 不开放。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑧ 全新人物成果（仅「暂时完成对话」后开放） -->
+    <div id="phaseFinal" style="display:none">
+      <div class="work">
+        <div>
+          <div class="card" id="cardFinalDoc">
+            <h2>⑧ 全新人物成果 · 由知识库、训练与对话共同定稿</h2>
+            <div class="tabs" id="docTabs">
+              <button data-p="pAppearance" class="on">外貌与绘图提示词</button>
+              <button data-p="pCharacter">性格特点</button>
+              <button data-p="pBiography">人物小传</button>
+              <button data-p="pLife">人生经历</button>
+              <button data-p="pPrompt">人格 System Prompt</button>
+              <button data-p="pElements">元素提取表（六类）</button>
+              <button data-p="pEvidence">成果依据（训练 + 对话）</button>
+              <button data-p="pDraft">蒸馏稿（回改）</button>
+            </div>
+            <div class="toolbar">
+              <button class="btn sm" id="btnCopyDoc">复制当前</button>
+              <button class="btn sm" id="btnDownDoc">下载当前 .md</button>
+              <button class="btn sm" id="btnDownAllDoc">下载全部成果 .md</button>
+              <span class="hint" id="docStat"></span>
+            </div>
+            <pre class="doc" id="docBody"></pre>
+          </div>
+          <!-- v6.9 人物图片：默认本地大模型生图，参数全部预置，无需填写 -->
+          <div class="card" id="cardPortrait">
+            <h2>人物图片 · 按「外貌与绘图提示词」出图 <span class="badge" id="bPortrait">示例图</span></h2>
+            <div class="hint">默认用<b>本地大模型</b>出图：本地 SD WebUI（<code>http://127.0.0.1:7860</code>）＋本地大模型先把中文提示词译成英文。参数已设好，<b>什么都不用填，点一下即出图</b>。</div>
+            <div style="margin-top:10px;text-align:center;background:var(--bg2,#f6f6f6);border:1px solid var(--line);border-radius:8px;padding:10px">
+              <img id="finalPortrait" src="portrait-demo.png" alt="人物图片"
+                   style="max-width:100%;max-height:520px;border-radius:6px;display:block;margin:0 auto">
+              <div id="portraitEmpty" class="hint" style="display:none">（未找到示例图；可点「生成人物图片」按提示词出图）</div>
+            </div>
+            <div class="notice" id="portraitProg" style="display:none"></div>
+            <div class="row" style="margin-top:10px">
+              <button class="btn hot sm" id="btnGenImage">🖼 生成人物图片（本地）</button>
+              <button class="btn sm" id="btnDownImage" disabled>下载图片 .png</button>
+              <button class="btn sm" id="btnResetImage">看示例图</button>
+              <button class="btn sm" id="btnCopyPrompt">复制英文提示词</button>
+              <button class="btn sm" id="btnImgSettings">⚙ 高级设置</button>
+            </div>
+            <details id="imgAdvanced" style="margin-top:8px">
+              <summary class="hint" style="cursor:pointer">高级设置：更换图像后端 / 地址 / 模型 / Key（默认本地 SD WebUI，一般无需改）</summary>
+              <div class="row" style="margin-top:8px">
+                <select id="imgBackend" style="min-width:190px" title="图像后端">
+                  <option value="sd" selected>本地 SD WebUI txt2img（默认）</option>
+                  <option value="openai">OpenAI 兼容 /images/generations</option>
+                </select>
+                <input id="imgBase" style="flex:1;min-width:150px" value="http://127.0.0.1:7860" placeholder="图像 API 地址">
+                <input id="imgKey" style="flex:1;min-width:110px" placeholder="Key（本地 SD 可空）" type="password">
+                <input id="imgModel" style="min-width:110px" value="" placeholder="模型名（OpenAI 兼容用）">
+              </div>
+              <div class="row" style="margin-top:8px">
+                <label class="hint" style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="imgTranslate" checked>先用本地大模型把绘图提示词译成英文（推荐）</label>
+              </div>
+            </details>
+            <div class="hint" id="imgPromptPreview" style="margin-top:6px;white-space:pre-wrap;word-break:break-all"></div>
+            <div class="hint" style="margin-top:6px">出图由本机桥接转发到本地图像接口；提示词先用本地大模型译英文，出图更准。若本机未装 SD WebUI，可在高级设置里改填在线接口。API Key 仅存内存，图片只本地显示与下载，不写入浏览器存储；超时上限 150 秒，可点顶部「强制恢复」中断。</div>
+          </div>
+        </div>
+        <div>
+          <div class="card" id="cardFinalEvidence">
+            <h2>成果依据</h2>
+            <pre class="doc" id="finalEvidence" style="max-height:520px;min-height:120px"></pre>
+            <div class="toolbar">
+              <button class="btn sm" id="btnBackChat">← 返回 ⑦ 继续对话</button>
+              <button class="btn sm" id="btnReFinalize">按最新对话重新生成成果</button>
+              <button class="btn sm" id="btnExportHtml2">导出独立对话程序 .html</button>
+            </div>
+            <div class="hint">「暂时完成对话」是暂别：可以继续聊，再按最新对话重新定稿。导出的独立程序会固化本次结业人格、训练语料与知识库摘要。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ v8.0 剧团工坊：原创化 → 独立人生 → 角色库 → 派工台 ============ -->
+  <div id="viewTroupe" style="display:none">
+
+    <!-- ⑨ 原创化改造 -->
+    <div class="card" id="cardReborn">
+      <h2>⑨ 原创化改造 · 灵魂保留＋外壳全换 <span class="badge" id="bReborn">未改造</span></h2>
+      <div class="notice">把角色改成<b>可发表</b>的原创角色：性格内核、说话方式、取舍分寸全部保留；
+        <b>姓名、时代、世界观、身份职业、身边关系、器物地点全部换新</b>。改造后给出原创度评分与可发表性判断。</div>
+      <div class="grid3" style="margin-top:10px">
+        <div class="field"><label>时代</label><select id="rbEra"></select></div>
+        <div class="field"><label>世界观</label><select id="rbWorld"></select></div>
+        <div class="field"><label>身份职业（可改）</label><input id="rbRole" placeholder="留空则随机"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <div class="field" style="flex:1;min-width:140px"><label>姓名（可改）</label><input id="rbName" placeholder="留空则随机"></div>
+        <div class="field" style="width:110px"><label>性别</label><select id="rbGender"><option value="男">男</option><option value="女">女</option></select></div>
+        <div class="field" style="width:110px"><label>年龄</label><input id="rbAge" value="26"></div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" id="btnRbRandom">随机一套外壳</button>
+        <button class="btn hot sm" id="btnRbRun">生成外壳并改造</button>
+        <button class="btn sm" id="btnRbDetect">只做原创度检测</button>
+        <button class="btn sm" id="btnRbDownload">下载改造报告 .md</button>
+      </div>
+      <div class="notice" id="rbProg" style="display:none"></div>
+      <div class="grid2" style="margin-top:8px">
+        <div><h3>外壳</h3><pre class="doc" id="rbShell" style="max-height:260px;min-height:90px">（尚未生成外壳）</pre></div>
+        <div><h3>原创度检测</h3><pre class="doc" id="rbOrig" style="max-height:260px;min-height:90px">（尚未检测）</pre></div>
+      </div>
+      <div style="margin-top:8px"><h3>记忆分层（清晰 / 模糊 / 似曾相识 / 已抹除）</h3>
+        <pre class="doc" id="rbMemory" style="max-height:240px;min-height:80px">（尚未分层）</pre></div>
+      <div class="hint" style="margin-top:6px">改造只换外壳，不动灵魂层（基石、决策优先级、负向清单、说话方式、新生性情）。若已改造，后续训练、对话与上工都按改造后的角色进行。</div>
+    </div>
+
+    <!-- ⑩ 独立人生 -->
+    <div class="card" id="cardNewLife">
+      <h2>⑩ 独立人生 · 觉醒之后他自己过的日子 <span class="badge" id="bNewLife">未开始</span></h2>
+      <div class="notice">觉醒之后不是终点：训练、对话、上工、想通的事都<b>真正写进他的人生</b>，可追溯、可累积、可推进阶段，
+        并进对话 System——他自己记得这些日子。</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm" id="btnNlInit">开始新生履历</button>
+        <button class="btn hot sm" id="btnNlSync">把训练与对话记进人生</button>
+        <button class="btn sm" id="btnNlDownload">下载履历 .md</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="nlTitle" style="flex:1;min-width:160px" placeholder="手动添一件事：标题">
+        <input id="nlDetail" style="flex:2;min-width:200px" placeholder="详情（可空）">
+        <select id="nlKind" style="min-width:110px">
+          <option value="job">上工</option><option value="talk">交谈</option>
+          <option value="insight">想通</option><option value="train">练手</option><option value="turn">转折</option>
+        </select>
+        <button class="btn sm" id="btnNlAdd">添上</button>
+      </div>
+      <pre class="doc" id="nlBody" style="max-height:360px;min-height:120px;margin-top:8px">（尚未开始新生履历）</pre>
+    </div>
+
+    <!-- ⑪ 角色库 -->
+    <div class="card" id="cardRoster">
+      <h2>⑪ 角色库 · 存下来，随时调用 <span class="badge" id="bRoster">0 个角色</span></h2>
+      <div class="notice">觉醒角色不该跑完就散。存进角色库后可随时调用、对比、打磨；同一个角色重复使用时，<b>他的新生履历会继续累积</b>。</div>
+      <div class="row" style="margin-top:10px">
+        <button class="btn hot sm" id="btnRsSave">把当前角色存入角色库</button>
+        <button class="btn sm" id="btnRsRefresh">刷新列表</button>
+        <button class="btn sm" id="btnRsExport">导出角色库 .json</button>
+        <label class="btn sm" style="display:inline-block">导入角色库 .json<input type="file" id="rsFile" accept=".json" style="display:none"></label>
+        <button class="btn sm" id="btnRsClear">清空角色库</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <input id="rsNote" style="flex:1;min-width:200px" placeholder="入库备注（可空）：例如「用在第三卷的配角」「备选主角」">
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <div><h3>已存角色</h3><pre class="doc" id="rsList" style="max-height:240px;min-height:90px">（角色库为空）</pre></div>
+        <div><h3>角色卡 / 对比</h3><pre class="doc" id="rsCard" style="max-height:240px;min-height:90px">（选一个角色看角色卡）</pre></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <select id="rsPick" style="flex:1;min-width:160px"></select>
+        <button class="btn sm" id="btnRsCard">看角色卡</button>
+        <button class="btn sm" id="btnRsCopyCard">复制角色卡</button>
+        <button class="btn sm" id="btnRsDownCard">下载角色卡 .md</button>
+        <button class="btn sm" id="btnRsDelete">删除该角色</button>
+      </div>
+      <div class="row" style="margin-top:6px">
+        <select id="rsPickB" style="flex:1;min-width:160px"></select>
+        <button class="btn sm" id="btnRsCompare">与上面选的角色对比</button>
+        <button class="btn sm" id="btnRsLoad">把上面选的角色载入派工台</button>
+      </div>
+
+      <!-- v8.4 本机常驻 · 自主进化 -->
+      <div class="notice" id="residentNote" style="margin-top:10px">本机常驻：检测中……（桥接启动后，角色档案会落盘到本机 <b>data/roster.json</b>，并在你不看时自己进化和成长）</div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" id="btnResidentSync">同步到本机硬盘</button>
+        <button class="btn sm" id="btnPulseNow">让它独自想一件事</button>
+        <button class="btn sm" id="btnPulseToggle">暂停自主进化</button>
+        <button class="btn sm" id="btnPulseRefresh">刷新本机档案</button>
+        <button class="btn sm" id="btnRsDiary">角色日报</button>
+      </div>
+      <pre class="doc" id="rsDiary" style="max-height:190px;min-height:60px;margin-top:6px">（角色日报：角色在你不看的时候自己想通的事会出现在这里）</pre>
+
+      <div class="hint" style="margin-top:6px">角色卡可直接贴进你自己的小说或剧本。桥接在线时角色库主档案存本机硬盘（上限 500 个 / 48MB），可离线镜像到浏览器；无桥接时退回浏览器本地（20 个 / 4.5MB），可导出 .json 备份迁移。角色常驻后可定时自主成长。</div>
+    </div>
+
+    <!-- ⑫ 派工台 -->
+    <div class="card" id="cardStudio">
+      <h2>⑫ 派工台 · 剧团制作 <span class="badge" id="bStudio">未上工</span></h2>
+      <div class="notice">角色不是摆设，是能上工的演员：<b>整场戏（完整剧情）、演对手戏、写台词、入戏反应</b>。
+        已装载<b>本机创作技法库</b>：冲突引擎（目标×阻碍×转折×两难选择×价值翻转）、场景七步、悬念与钩子、网文黄金三章、时代考据（宋/唐/明/清/民国/当代/仙侠）。
+        每次「上工」强制输出<b>本场戏卡 + 完整剧情</b>，<b>自动分镜</b>，可<b>输出本场剧本</b>、<b>输出小说片段</b>、<b>预测完整角色一生</b>（生→死·主线·支线·感情线）。</div>
+
+      <!-- ===== 一、剧团角色 ===== -->
+      <h3 style="margin-top:12px">剧团角色 <span class="hint" style="font-weight:normal">（点卡片选为主角；可添加、删除）</span></h3>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" id="btnCastAdd">＋ 添加角色</button>
+        <button class="btn sm" id="btnCastFromCur">把当前成果加进来</button>
+        <button class="btn sm" id="btnCastFromLib">从角色库导入</button>
+        <button class="btn sm" id="btnCastDel">删除选中角色</button>
+        <button class="btn sm" id="btnCastClear">清空剧团</button>
+      </div>
+      <div id="castForm" style="display:none;margin-top:8px" class="card">
+        <div class="grid2">
+          <div class="field"><label>姓名 *</label><input id="cfName" placeholder="例如：商澈砚"></div>
+          <div class="field"><label>身份职业</label><input id="cfRole" placeholder="例如：账房先生"></div>
+        </div>
+        <div class="grid2" style="margin-top:6px">
+          <div class="field"><label>时代</label><input id="cfEra" placeholder="例如：民国 / 当代"></div>
+          <div class="field"><label>年龄</label><input id="cfAge" placeholder="例如：四十上下"></div>
+        </div>
+        <div class="field" style="margin-top:6px"><label>角色特点（用逗号分隔）</label>
+          <input id="cfTraits" placeholder="例如：冷静，多疑，重情，嘴硬"></div>
+        <div class="field" style="margin-top:6px"><label>角色简介</label>
+          <textarea id="cfBio" style="min-height:60px" placeholder="他是谁、经历过什么、现在要面对什么"></textarea></div>
+        <div class="field" style="margin-top:6px"><label>说话方式（可留空）</label>
+          <input id="cfSpeech" placeholder="例如：话少，句短，爱用反问"></div>
+        <div class="field" style="margin-top:6px"><label>信条（可留空）</label>
+          <input id="cfCorner" placeholder="他心里那句话"></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn hot sm" id="btnCfSave">保存进剧团</button>
+          <button class="btn sm" id="btnCfCancel">取消</button>
+        </div>
+      </div>
+      <div id="castList" class="castlist" style="margin-top:8px">（剧团里还没有角色）</div>
+
+      <!-- ===== 完整角色 · 从生到死 ===== -->
+      <h3 style="margin-top:14px">完整角色 · 从生到死 <span class="hint" style="font-weight:normal">（结合选中角色的特点、信条与新生履历，推演一生）</span></h3>
+      <div class="row" style="margin-top:6px">
+        <button class="btn hot sm" id="btnFullRole">预测完整角色（生→死 · 主线 / 支线 / 感情线）</button>
+        <button class="btn sm" id="btnFullRoleDownload">下载角色一生 .md</button>
+      </div>
+      <div class="notice" id="fullRoleProg" style="display:none"></div>
+      <pre class="doc" id="fullRoleBody" style="max-height:360px;min-height:90px;margin-top:6px">（点「预测完整角色」：按角色特点与经历，输出出生→幼年→少年→青年→中年→暮年→死亡、主线、支线、感情线、人物弧光与关键场次）</pre>
+
+      <!-- ===== 二、背景设计 ===== -->
+      <h3 style="margin-top:14px">背景设计 <span class="hint" style="font-weight:normal">（整部戏共用；自动设计会先读剧团角色的时代与身份）</span></h3>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" id="btnBgAuto">自动设计背景</button>
+        <button class="btn sm" id="btnBgClear">清空背景</button>
+      </div>
+      <div class="grid2" style="margin-top:6px">
+        <div class="field"><label>时代背景</label><input id="bgEra" placeholder="什么年代、什么世道"></div>
+        <div class="field"><label>地理环境</label><input id="bgPlace" placeholder="城市/乡村/山野，室内还是室外"></div>
+      </div>
+      <div class="grid2" style="margin-top:6px">
+        <div class="field"><label>社会环境</label><input id="bgSociety" placeholder="阶层、规矩、风气、人情"></div>
+        <div class="field"><label>气氛基调</label><input id="bgMood" placeholder="压抑/松弛/肃杀/暖意"></div>
+      </div>
+      <div class="field" style="margin-top:6px"><label>环境细节</label>
+        <input id="bgDetail" placeholder="声音、气味、光线、器物"></div>
+      <div class="field" style="margin-top:6px"><label>陈设器物</label>
+        <input id="bgProps" placeholder="屋里摆着什么"></div>
+
+      <!-- ===== 三、服化道 ===== -->
+      <h3 style="margin-top:14px">服化道 <span class="hint" style="font-weight:normal">（自动读取剧团角色的时代 / 身份 / 简介：宋代角色只出宋制服饰与汴京/临安场景）</span></h3>
+      <div class="row" style="margin-top:6px">
+        <button class="btn sm" id="btnCostumeAuto">角色服装自动设计</button>
+        <button class="btn sm" id="btnSceneAuto">场景自动设计</button>
+      </div>
+      <div class="notice" id="prProg" style="display:none"></div>
+      <div class="grid2" style="margin-top:6px">
+        <div><h3>服装</h3><pre class="doc" id="costumeBody" style="max-height:200px;min-height:70px">（尚未设计服装）</pre></div>
+        <div><h3>场景</h3><pre class="doc" id="sceneBody" style="max-height:200px;min-height:70px">（尚未设计场景）</pre></div>
+      </div>
+
+      <!-- ===== 四、上工 ===== -->
+      <h3 style="margin-top:14px">上工</h3>
+      <div class="row" style="margin-top:6px">
+        <select id="stKind" style="min-width:170px">
+          <option value="full" selected>整场戏（完整剧情）</option>
+          <option value="duo">演对手戏（带戏核节拍）</option>
+          <option value="lines">写台词</option>
+          <option value="react">入戏反应</option>
+        </select>
+        <select id="stActor" style="flex:1;min-width:160px"></select>
+        <select id="stActorB" style="flex:1;min-width:160px;display:none"></select>
+      </div>
+      <textarea id="stBrief" style="margin-top:8px" placeholder="写清情境：谁在场、发生了什么、他要面对什么。&#10;例如：有人当面说他算错了一笔账，要他当众认错。&#10;（入戏反应：把已经发生的情节整段贴进来）"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button class="btn hot sm" id="btnStRun">上工</button>
+        <label class="chk" style="display:inline-flex;align-items:center;gap:4px;font-size:12px">
+          <input type="checkbox" id="stAutoBoard" checked> 演完自动分镜</label>
+        <button class="btn sm" id="btnStBoard">手动补分镜</button>
+      </div>
+      <div class="notice" id="stProg" style="display:none"></div>
+
+      <!-- ===== 五、本场成果 ===== -->
+      <h3 style="margin-top:14px">本场成果</h3>
+      <div class="row" style="margin-top:6px">
+        <button class="btn hot sm" id="btnStScript">输出本场剧本</button>
+        <button class="btn sm" id="btnStScriptAll">输出全部剧本集</button>
+        <button class="btn sm" id="btnStNovel">输出小说片段</button>
+        <button class="btn sm" id="btnNovelDownload">下载小说片段 .md</button>
+        <button class="btn sm" id="btnStDownload">下载工坊稿 .md</button>
+        <button class="btn sm" id="btnStClear">清空记录</button>
+      </div>
+      <div class="grid2" style="margin-top:8px">
+        <div><h3>分镜表</h3><pre class="doc" id="boardBody" style="max-height:300px;min-height:90px">（演完一场后自动分镜）</pre></div>
+        <div><h3>剧本（含本场戏卡 · 目标/阻碍/转折/两难选择/落点）</h3><pre class="doc" id="scriptBody" style="max-height:300px;min-height:90px">（点「输出本场剧本」生成）</pre></div>
+      </div>
+      <h3 style="margin-top:10px">小说片段 <span class="hint" style="font-weight:normal">（用剧团角色写可直接放进小说的叙述体：感官细节 · 冲突 · 转折 · 钩子）</span></h3>
+      <pre class="doc" id="novelBody" style="max-height:320px;min-height:90px;margin-top:6px">（点「输出小说片段」：以当前选中的剧团角色为视角人物，把上工这场戏或上面的情境写成小说片段）</pre>
+      <h3 style="margin-top:10px">上工记录</h3>
+      <pre class="doc" id="stBody" style="max-height:320px;min-height:100px;margin-top:6px">（尚未上工）</pre>
+      <div class="hint" style="margin-top:6px">上工走本地大模型；未连接时自动用规则骨架出稿（会标注），不会空转。对手戏需要选两个角色。</div>
+    </div>
+  </div>
+
+  <footer>人物觉醒工作台 v8.5 · <span id="fBoundary"></span><br>
+    单文件 · 无外部依赖 · 角色库存本机浏览器（不上传）· 其余会话不持久化 · API Key 仅存内存</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>/*__JS__*/</script>
+</body>
+</html>

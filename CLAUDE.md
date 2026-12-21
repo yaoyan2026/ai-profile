@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_9e6d62d1fd5d11f1b7a2525400f8a581
+    ReservedCode1: O/Wq8NUIs9CPKOJsr+52iJ/d6yaytNqIHWIh9jhKFcoBg62vG9By/hNUtPTSCUibjxthxBANg/8bOOMEHEugejXVV56BSPPPRG8x6oTGY3YsHsfmHEd0KD/u6O9AJqcqlCq9gt0xbNtDjlcUYw5Y3wtSAlryqGWPOHrgBe6ElIfgaQb0qDhO8PMdEkI=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_9e6d62d1fd5d11f1b7a2525400f8a581
+    ReservedCode2: O/Wq8NUIs9CPKOJsr+52iJ/d6yaytNqIHWIh9jhKFcoBg62vG9By/hNUtPTSCUibjxthxBANg/8bOOMEHEugejXVV56BSPPPRG8x6oTGY3YsHsfmHEd0KD/u6O9AJqcqlCq9gt0xbNtDjlcUYw5Y3wtSAlryqGWPOHrgBe6ElIfgaQb0qDhO8PMdEkI=
+---
+
 # CLAUDE.md
 
 > **适用对象**：Claude Code（CLI / IDE 插件）。
@@ -118,3 +129,4 @@
 ---
 
 _本文件与 `AGENTS.md` 内容保持一致，仅入口与适用对象不同。修改规则时请同步更新两份。_
+*（内容由AI生成，仅供参考）*

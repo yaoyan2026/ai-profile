@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_9dbb45c1fd5d11f19b6352540072b1e8
+    ReservedCode1: 5c2YeyXIDErUHsoJikL2QtqCi5J4n8B6uZ2rYGBnZebbQYdkEHF26aJ0uUGPDJi571JD/ANSQzAQnUT0ShVAVr9mkq3ASBJ0wDjpMvjOrnlar41re5WPspIl7RTdq59hBzjlxDqjp+pULVYYqzbbKABaZMguCBU2vBCRCACXv6FlpAsYH1WJ09Cd6x0=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_9dbb45c1fd5d11f19b6352540072b1e8
+    ReservedCode2: 5c2YeyXIDErUHsoJikL2QtqCi5J4n8B6uZ2rYGBnZebbQYdkEHF26aJ0uUGPDJi571JD/ANSQzAQnUT0ShVAVr9mkq3ASBJ0wDjpMvjOrnlar41re5WPspIl7RTdq59hBzjlxDqjp+pULVYYqzbbKABaZMguCBU2vBCRCACXv6FlpAsYH1WJ09Cd6x0=
+---
+
 # AGENTS.md
 
 > **适用对象**：Codex、ChatGPT Codex CLI、Cursor、Windsurf、通义灵码等遵循 `AGENTS.md` 约定的**编程类 AI 工具**。
@@ -106,3 +117,4 @@
 ---
 
 _本文件与 `CLAUDE.md` 内容保持一致，仅入口与适用对象不同。_
+*（内容由AI生成，仅供参考）*

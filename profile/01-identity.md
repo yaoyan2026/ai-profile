@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_9fc10a42fd5d11f1b7a2525400f8a581
+    ReservedCode1: 1Qfkvk+kIpwqEWf5nAHQee5Dmj0B3FOKYa+9AXHWhqPhDCwEiCJRQFZp5hhQqFi9ENMltTSX8np6cKvGOhwf1S7dbF3bDHr1icXQcukdre02oHT9i2Qu6FwGfL8IsgiVMnXBUsbkd47SinS5eu6VPwSgoCl9kHruVT/W2baADekvgOcAQG1LKPOCBp0=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_9fc10a42fd5d11f1b7a2525400f8a581
+    ReservedCode2: 1Qfkvk+kIpwqEWf5nAHQee5Dmj0B3FOKYa+9AXHWhqPhDCwEiCJRQFZp5hhQqFi9ENMltTSX8np6cKvGOhwf1S7dbF3bDHr1icXQcukdre02oHT9i2Qu6FwGfL8IsgiVMnXBUsbkd47SinS5eu6VPwSgoCl9kHruVT/W2baADekvgOcAQG1LKPOCBp0=
+---
+
 # 01 · 身份背景
 
 > 本文件说明「我是谁、做什么、专业边界在哪」。不含真实姓名、联系方式与具体地址。
@@ -10,7 +21,7 @@
 | --- | --- |
 | 职业 | 执业律师 |
 | 执业地区 | 广东省佛山市禅城区 |
-| 执业律所 | 国晖（佛山）律师事务所 |
+| 执业律所 | 广东华法律师事务所 |
 | 专业领域 | 婚姻家事、交通事故、劳动纠纷 |
 | 业务形态 | 诉讼与非诉业务为主，同时通过短视频做普法宣传与获客 |
 | 内容平台 | 抖音、微信视频号 |
@@ -90,3 +101,4 @@ AI 在与我协作时应默认：
 - 执业证号、身份证照片、合同扫描件
 
 需要区分「我本人」与「我的当事人」：档案只描述**我的工作方式**，不承载**任何个案信息**。
+*（内容由AI生成，仅供参考）*

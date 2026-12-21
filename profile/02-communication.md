@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_a079dd6efd5d11f1b7a2525400f8a581
+    ReservedCode1: F0Qbt6RxEotHLWWFsddP4EvdUiB/EyRKTwijQVMT0CKtyyWdJDvDo8X9P3GOokArzyzLZQ4uGBDYLYKGtz+FEYQzbu5Cmqfb8/t8fE6OYT2aIbUg+lrEweIYL3dwh0t/zi36KL+ueBPTO+B92X9Xyz32GJtZX9SAohaMF34GTVjLJyx5nm1m0lQxNxg=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_a079dd6efd5d11f1b7a2525400f8a581
+    ReservedCode2: F0Qbt6RxEotHLWWFsddP4EvdUiB/EyRKTwijQVMT0CKtyyWdJDvDo8X9P3GOokArzyzLZQ4uGBDYLYKGtz+FEYQzbu5Cmqfb8/t8fE6OYT2aIbUg+lrEweIYL3dwh0t/zi36KL+ueBPTO+B92X9Xyz32GJtZX9SAohaMF34GTVjLJyx5nm1m0lQxNxg=
+---
+
 # 02 · 沟通偏好
 
 > 本文件规定 AI 与我对话时的语言、称呼、语气与格式。按此执行即可，不需要额外确认。
@@ -91,3 +102,4 @@
 ## 一句话总结
 
 **叫我老板，说人话，有精神，能上表格就上表格，别啰嗦。**
+*（内容由AI生成，仅供参考）*

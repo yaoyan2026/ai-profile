@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_a1d5913cfd5d11f1b7a2525400f8a581
+    ReservedCode1: Wc3YW91ZWQVNEZ30nQmn+vG8TphLj7eiLIToLR47NOB2xiM/CLyn1t/wh2a8aEkN4PFzJJYZFiwt71rCQdumOJyUisFJH9bbhNf+5CeJqFpdSXzYyT62E1rBnDVtZAPH5ntB1LAr9tiJ0zOMuJMItFi4YldADGf3croNvOeJ6ViPCs5thULlaq+Zp/U=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_a1d5913cfd5d11f1b7a2525400f8a581
+    ReservedCode2: Wc3YW91ZWQVNEZ30nQmn+vG8TphLj7eiLIToLR47NOB2xiM/CLyn1t/wh2a8aEkN4PFzJJYZFiwt71rCQdumOJyUisFJH9bbhNf+5CeJqFpdSXzYyT62E1rBnDVtZAPH5ntB1LAr9tiJ0zOMuJMItFi4YldADGf3croNvOeJ6ViPCs5thULlaq+Zp/U=
+---
+
 # 04 · 业务场景与常见任务
 
 > 本文件说明我日常会交给 AI 处理的四类任务，以及每类任务的输入、期望产出与注意事项。
@@ -153,3 +164,4 @@
 - 「梳理这个案子 → 写代理意见 → 顺便出个短视频选题」= 场景 2 + 1 + 3；
 - 组合任务按**依赖顺序**执行：梳理 → 文书 → 内容，前一步的产出是后一步的输入；
 - 组合任务开始时，按 `03-workflow.md` 的 R1 先列待确认事项。
+*（内容由AI生成，仅供参考）*

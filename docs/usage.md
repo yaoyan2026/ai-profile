@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_a32b29c0fd5d11f19b6352540072b1e8
+    ReservedCode1: 3+5Crx2+pWm902KvnDyrzxopJz+osMHARABAYajndynq5FdCb3pb5rUVj+jdT0k6fv3H4kXmFgLZkt0O6tUMIjk+DHm0dVfBSlBMM2tSccCj3lU9ksFFtYTuo1NsaQAlm4rK0cWUvLnqsqyAKK5vrp9+DxIN3mldq+jYIw5ceV4pGSfoEJoue9BxXHU=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_a32b29c0fd5d11f19b6352540072b1e8
+    ReservedCode2: 3+5Crx2+pWm902KvnDyrzxopJz+osMHARABAYajndynq5FdCb3pb5rUVj+jdT0k6fv3H4kXmFgLZkt0O6tUMIjk+DHm0dVfBSlBMM2tSccCj3lU9ksFFtYTuo1NsaQAlm4rK0cWUvLnqsqyAKK5vrp9+DxIN3mldq+jYIw5ceV4pGSfoEJoue9BxXHU=
+---
+
 # 使用说明 · docs/usage.md
 
 > 本文说明如何把这份档案交给不同 AI 使用，以及档案本身如何持续更新。
@@ -192,3 +203,4 @@ DeepSeek 上下文较长，可一次把 `00`+`02`+`03`+`05` 四个文件一起�
 ---
 
 _最后更新：2026-12-22_
+*（内容由AI生成，仅供参考）*

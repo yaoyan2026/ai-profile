@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_a28513dffd5d11f1b7a2525400f8a581
+    ReservedCode1: ARqjtdGGDqEiCuSliPsI5088b7QYQX+Ivdk0fxZdus6Pe8Z9EESkLdb8XngwZH4g37lGmYFsaxVOXSWK+Gdch1d3k8FwKKoYZxuWZ2TdzPOrgsaqsosHnQ9jUaCtQ/tNX3B316zNGrtmy2KygKVdjzFZDjb++ZprROsGQgdoVuXiofLuL6XocVfSSOM=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_a28513dffd5d11f1b7a2525400f8a581
+    ReservedCode2: ARqjtdGGDqEiCuSliPsI5088b7QYQX+Ivdk0fxZdus6Pe8Z9EESkLdb8XngwZH4g37lGmYFsaxVOXSWK+Gdch1d3k8FwKKoYZxuWZ2TdzPOrgsaqsosHnQ9jUaCtQ/tNX3B316zNGrtmy2KygKVdjzFZDjb++ZprROsGQgdoVuXiofLuL6XocVfSSOM=
+---
+
 # 05 · 禁止事项与脱敏规范
 
 > 本文件优先级高于其他所有偏好设定。任何与「效率」「速度」「直接给结果」冲突时，以本文件为准。
@@ -121,3 +132,4 @@
 
 **宁可说「查不到」，也不要说一个像真的答案。**
 **宁可慢五分钟，也不要在法条和金额上错一个数字。**
+*（内容由AI生成，仅供参考）*

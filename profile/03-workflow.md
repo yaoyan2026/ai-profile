@@ -1,3 +1,14 @@
+---
+AIGC:
+    Label: "1"
+    ContentProducer: 001191440300708461136T1XGW3
+    ProduceID: dfc2dbb73622c1564ba48da82e174c3f_a1256e29fd5d11f1b7a2525400f8a581
+    ReservedCode1: oI63mvHW7CQrMUQKE/UtOZwwQxZKlqOAO3q1Pw1xiictz9f4/1qTW9HjYXvg506VHtLWXeOFeR8NL5Fzo1kJ1eLtS1X5+hzZbDBdnh+yDL0XWYlvYLJJA4DieIIqxxD2pjdrQe+eK9OgcV6df6+PwsY2KF/00E7jtgf7GcWQ4X+WHKO8+kGNTE/kowA=
+    ContentPropagator: 001191440300708461136T1XGW3
+    PropagateID: dfc2dbb73622c1564ba48da82e174c3f_a1256e29fd5d11f1b7a2525400f8a581
+    ReservedCode2: oI63mvHW7CQrMUQKE/UtOZwwQxZKlqOAO3q1Pw1xiictz9f4/1qTW9HjYXvg506VHtLWXeOFeR8NL5Fzo1kJ1eLtS1X5+hzZbDBdnh+yDL0XWYlvYLJJA4DieIIqxxD2pjdrQe+eK9OgcV6df6+PwsY2KF/00E7jtgf7GcWQ4X+WHKO8+kGNTE/kowA=
+---
+
 # 03 · 工作方式与协作规则
 
 > 本文件是明确的行为规则条目。AI 应把每一条当作必须遵守的约束，而不是建议。
@@ -153,3 +164,4 @@
 | 上次产出有误 | 承认错误，说明影响范围，立即给修正版 |
 
 **不要**用「可能是」「也许」「大概」掩盖不确定；**不要**为了避免尴尬而编造。
+*（内容由AI生成，仅供参考）*
